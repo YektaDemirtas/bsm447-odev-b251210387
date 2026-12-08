@@ -1,25 +1,90 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { DEFAULT_TAG, fetchPostsByTag } from '../services/postsApi';
 
 export default function ListScreen({ navigation }) {
-  const openSampleDetail = () => {
-    navigation.navigate('Detail', {
-      post: {
-        id: 0,
-        title: 'Örnek Blog Yazısı',
-      },
-    });
-  };
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const loadPosts = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const data = await fetchPostsByTag(DEFAULT_TAG);
+      setPosts(data);
+    } catch (err) {
+      setError('Yazılar yüklenemedi. İnternet bağlantınızı kontrol edin.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadPosts();
+  }, [loadPosts]);
+
+  const renderPostItem = ({ item }) => (
+    <Pressable
+      style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
+      onPress={() => navigation.navigate('Detail', { post: item })}
+    >
+      <Text style={styles.cardTitle}>{item.title}</Text>
+
+      <View style={styles.metaRow}>
+        <View style={styles.metaItem}>
+          <Ionicons name="heart-outline" size={16} color="#EF4444" />
+          <Text style={styles.metaText}>{item.reactions?.likes ?? 0} beğeni</Text>
+        </View>
+
+        <View style={styles.metaItem}>
+          <Ionicons name="eye-outline" size={16} color="#64748B" />
+          <Text style={styles.metaText}>{item.views ?? 0} görüntülenme</Text>
+        </View>
+      </View>
+    </Pressable>
+  );
+
+  if (loading) {
+    return (
+      <View style={styles.centered}>
+        <ActivityIndicator size="large" color="#2563EB" />
+        <Text style={styles.statusText}>Yazılar yükleniyor...</Text>
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View style={styles.centered}>
+        <Ionicons name="cloud-offline-outline" size={40} color="#64748B" />
+        <Text style={styles.errorText}>{error}</Text>
+        <Pressable style={styles.retryButton} onPress={loadPosts}>
+          <Text style={styles.retryButtonText}>Tekrar Dene</Text>
+        </Pressable>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>History Yazıları</Text>
-      <Text style={styles.description}>
-        DummyJSON API verileri ve arama kutusu bir sonraki adımda eklenecek.
-      </Text>
-
-      <Pressable style={styles.button} onPress={openSampleDetail}>
-        <Text style={styles.buttonText}>Detay Ekranını Test Et</Text>
-      </Pressable>
+      <FlatList
+        data={posts}
+        keyExtractor={(item) => String(item.id)}
+        renderItem={renderPostItem}
+        contentContainerStyle={styles.listContent}
+        ListEmptyComponent={
+          <Text style={styles.statusText}>Gösterilecek yazı bulunamadı.</Text>
+        }
+      />
     </View>
   );
 }
@@ -28,32 +93,71 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F8FAFC',
+  },
+  listContent: {
+    padding: 16,
+    gap: 12,
+  },
+  card: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  cardPressed: {
+    opacity: 0.85,
+  },
+  cardTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#0F172A',
+    marginBottom: 10,
+    lineHeight: 22,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+  },
+  metaItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  metaText: {
+    fontSize: 13,
+    color: '#475569',
+    fontWeight: '500',
+  },
+  centered: {
+    flex: 1,
+    backgroundColor: '#F8FAFC',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
+    gap: 12,
   },
-  title: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#0F172A',
-    marginBottom: 8,
-  },
-  description: {
+  statusText: {
     fontSize: 15,
     color: '#475569',
     textAlign: 'center',
-    marginBottom: 20,
+  },
+  errorText: {
+    fontSize: 15,
+    color: '#334155',
+    textAlign: 'center',
     lineHeight: 22,
   },
-  button: {
+  retryButton: {
     backgroundColor: '#2563EB',
     paddingHorizontal: 20,
-    paddingVertical: 12,
+    paddingVertical: 10,
     borderRadius: 10,
   },
-  buttonText: {
+  retryButtonText: {
     color: '#FFFFFF',
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '600',
   },
 });
