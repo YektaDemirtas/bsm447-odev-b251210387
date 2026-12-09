@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
   Pressable,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,8 +13,19 @@ import { DEFAULT_TAG, fetchPostsByTag } from '../services/postsApi';
 
 export default function ListScreen({ navigation }) {
   const [posts, setPosts] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  const filteredPosts = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) {
+      return posts;
+    }
+    return posts.filter((post) =>
+      (post.title ?? '').toLowerCase().includes(query)
+    );
+  }, [posts, searchQuery]);
 
   const loadPosts = useCallback(async () => {
     try {
@@ -76,13 +88,41 @@ export default function ListScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
+      <View style={styles.searchContainer}>
+        <Ionicons name="search-outline" size={18} color="#64748B" />
+        <TextInput
+          style={styles.searchInput}
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          placeholder="Yazı başlığında ara..."
+          placeholderTextColor="#94A3B8"
+          autoCorrect={false}
+          autoCapitalize="none"
+          returnKeyType="search"
+        />
+        {searchQuery.length > 0 && (
+          <Pressable
+            onPress={() => setSearchQuery('')}
+            hitSlop={8}
+            accessibilityLabel="Aramayı temizle"
+          >
+            <Ionicons name="close-circle" size={18} color="#94A3B8" />
+          </Pressable>
+        )}
+      </View>
+
       <FlatList
-        data={posts}
+        data={filteredPosts}
         keyExtractor={(item) => String(item.id)}
         renderItem={renderPostItem}
         contentContainerStyle={styles.listContent}
+        keyboardShouldPersistTaps="handled"
         ListEmptyComponent={
-          <Text style={styles.statusText}>Gösterilecek yazı bulunamadı.</Text>
+          <Text style={styles.statusText}>
+            {searchQuery.trim()
+              ? 'Aramanızla eşleşen yazı bulunamadı.'
+              : 'Gösterilecek yazı bulunamadı.'}
+          </Text>
         }
       />
     </View>
@@ -94,8 +134,28 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F8FAFC',
   },
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    marginHorizontal: 16,
+    marginTop: 12,
+    marginBottom: 4,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    gap: 8,
+  },
+  searchInput: {
+    flex: 1,
+    paddingVertical: 11,
+    fontSize: 15,
+    color: '#0F172A',
+  },
   listContent: {
     padding: 16,
+    paddingTop: 10,
     gap: 12,
   },
   card: {
