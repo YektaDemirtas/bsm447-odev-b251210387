@@ -1,9 +1,16 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { getReadingStats } from '../utils/readingTime';
 
-export default function DetailScreen({ route }) {
+export default function DetailScreen({ navigation, route }) {
   const post = route.params?.post;
+
+  const handleTagPress = (tag) => {
+    navigation.navigate('MainTabs', {
+      screen: 'List',
+      params: { tag },
+    });
+  };
 
   if (!post) {
     return (
@@ -57,12 +64,21 @@ export default function DetailScreen({ route }) {
 
       {tags.length > 0 && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Etiketler</Text>
+          <Text style={styles.sectionTitle}>
+            Etiketler (dokunarak ilgili yazıları listele)
+          </Text>
           <View style={styles.tagsContainer}>
             {tags.map((tag) => (
-              <View key={tag} style={styles.tagChip}>
+              <Pressable
+                key={tag}
+                style={({ pressed }) => [
+                  styles.tagChip,
+                  pressed && styles.tagChipPressed,
+                ]}
+                onPress={() => handleTagPress(tag)}
+              >
                 <Text style={styles.tagChipText}>#{tag}</Text>
-              </View>
+              </Pressable>
             ))}
           </View>
         </View>
@@ -165,6 +181,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 999,
+  },
+  tagChipPressed: {
+    backgroundColor: '#BAE6FD',
   },
   tagChipText: {
     fontSize: 13,

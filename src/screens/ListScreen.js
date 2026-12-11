@@ -11,7 +11,9 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { DEFAULT_TAG, fetchPostsByTag } from '../services/postsApi';
 
-export default function ListScreen({ navigation }) {
+export default function ListScreen({ navigation, route }) {
+  const activeTag = route.params?.tag || DEFAULT_TAG;
+
   const [posts, setPosts] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
@@ -31,16 +33,17 @@ export default function ListScreen({ navigation }) {
     try {
       setLoading(true);
       setError(null);
-      const data = await fetchPostsByTag(DEFAULT_TAG);
+      const data = await fetchPostsByTag(activeTag);
       setPosts(data);
     } catch (err) {
       setError('Yazılar yüklenemedi. İnternet bağlantınızı kontrol edin.');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [activeTag]);
 
   useEffect(() => {
+    setSearchQuery('');
     loadPosts();
   }, [loadPosts]);
 
@@ -69,7 +72,7 @@ export default function ListScreen({ navigation }) {
     return (
       <View style={styles.centered}>
         <ActivityIndicator size="large" color="#2563EB" />
-        <Text style={styles.statusText}>Yazılar yükleniyor...</Text>
+        <Text style={styles.statusText}>#{activeTag} yazıları yükleniyor...</Text>
       </View>
     );
   }
@@ -88,6 +91,23 @@ export default function ListScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
+      <View style={styles.tagBar}>
+        <View style={styles.activeTagBadge}>
+          <Ionicons name="pricetag-outline" size={15} color="#0369A1" />
+          <Text style={styles.activeTagText}>Etiket: #{activeTag}</Text>
+        </View>
+
+        {activeTag !== DEFAULT_TAG && (
+          <Pressable
+            style={styles.resetTagButton}
+            onPress={() => navigation.setParams({ tag: DEFAULT_TAG })}
+          >
+            <Ionicons name="arrow-undo-outline" size={14} color="#2563EB" />
+            <Text style={styles.resetTagText}>#{DEFAULT_TAG}</Text>
+          </Pressable>
+        )}
+      </View>
+
       <View style={styles.searchContainer}>
         <Ionicons name="search-outline" size={18} color="#64748B" />
         <TextInput
@@ -134,12 +154,47 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F8FAFC',
   },
+  tagBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginHorizontal: 16,
+    marginTop: 12,
+  },
+  activeTagBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#E0F2FE',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+    gap: 6,
+  },
+  activeTagText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#0369A1',
+  },
+  resetTagButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#EFF6FF',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 999,
+    gap: 4,
+  },
+  resetTagText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#2563EB',
+  },
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     marginHorizontal: 16,
-    marginTop: 12,
+    marginTop: 10,
     marginBottom: 4,
     paddingHorizontal: 12,
     borderRadius: 12,
