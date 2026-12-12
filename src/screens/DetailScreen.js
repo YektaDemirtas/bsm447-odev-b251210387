@@ -1,15 +1,64 @@
+import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { getReadingStats } from '../utils/readingTime';
+import {
+  isPostSaved,
+  removeSavedPost,
+  savePost,
+} from '../storage/savedPostsStorage';
 
 export default function DetailScreen({ navigation, route }) {
   const post = route.params?.post;
+  const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+
+      async function checkSaved() {
+        if (!post) {
+          return;
+        }
+        const exists = await isPostSaved(post.id);
+        if (active) {
+          setSaved(exists);
+        }
+      }
+
+      checkSaved();
+      return () => {
+        active = false;
+      };
+    }, [post])
+  );
 
   const handleTagPress = (tag) => {
     navigation.navigate('MainTabs', {
       screen: 'List',
       params: { tag },
     });
+  };
+
+  const handleToggleSave = async () => {
+    if (!post || saving) {
+      return;
+    }
+
+    try {
+      setSaving(true);
+      if (saved) {
+        await removeSavedPost(post.id);
+        setSaved(false);
+      } else {
+        await savePost(post);
+        setSaved(true);
+      }
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (!post) {
@@ -87,6 +136,30 @@ export default function DetailScreen({ navigation, route }) {
       <View style={styles.bodyCard}>
         <Text style={styles.bodyText}>{post.body}</Text>
       </View>
+
+      <Pressable
+        style={({ pressed }) => [
+          styles.saveButton,
+          saved ? styles.removeButton : styles.addButton,
+          pressed && styles.buttonPressed,
+        ]}
+        onPress={handleToggleSave}
+        disabled={saving}
+      >
+        <Ionicons
+          name={saved ? 'bookmark' : 'bookmark-outline'}
+          size={18}
+          color={saved ? '#DC2626' : '#FFFFFF'}
+        />
+        <Text
+          style={[
+            styles.saveButtonText,
+            saved ? styles.removeButtonText : styles.addButtonText,
+          ]}
+        >
+          {saved ? 'Kaydedilenlerden çıkar' : 'Kaydet'}
+        </Text>
+      </Pressable>
     </ScrollView>
   );
 }
@@ -98,6 +171,7 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: 20,
+    paddingBottom: 32,
     gap: 16,
   },
   centered: {
@@ -201,5 +275,35 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#1E293B',
     lineHeight: 26,
+  },
+  saveButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    borderRadius: 12,
+    gap: 8,
+  },
+  addButton: {
+    backgroundColor: '#2563EB',
+  },
+  removeButton: {
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1,
+    borderColor: '#FECACA',
+  },
+  buttonPressed: {
+    opacity: 0.85,
+  },
+  saveButtonText: {
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  addButtonText: {
+    color: '#FFFFFF',
+  },
+  removeButtonText: {
+    color: '#DC2626',
   },
 });
