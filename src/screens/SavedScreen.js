@@ -3,6 +3,7 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { getSavedPosts, removeSavedPost } from '../storage/savedPostsStorage';
+import { confirmRemoveSavedPost } from '../utils/confirmRemove';
 
 export default function SavedScreen({ navigation }) {
   const [savedPosts, setSavedPosts] = useState([]);
@@ -25,9 +26,11 @@ export default function SavedScreen({ navigation }) {
     }, [])
   );
 
-  const handleRemove = async (postId) => {
-    const updated = await removeSavedPost(postId);
-    setSavedPosts(updated);
+  const handleRemove = (post) => {
+    confirmRemoveSavedPost(post.title, async () => {
+      const updated = await removeSavedPost(post.id);
+      setSavedPosts(updated);
+    });
   };
 
   const renderSavedItem = ({ item }) => (
@@ -55,7 +58,7 @@ export default function SavedScreen({ navigation }) {
             styles.removeButton,
             pressed && styles.removeButtonPressed,
           ]}
-          onPress={() => handleRemove(item.id)}
+          onPress={() => handleRemove(item)}
         >
           <Ionicons name="trash-outline" size={15} color="#DC2626" />
           <Text style={styles.removeButtonText}>Çıkar</Text>

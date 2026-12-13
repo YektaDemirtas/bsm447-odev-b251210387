@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { getReadingStats } from '../utils/readingTime';
+import { confirmRemoveSavedPost } from '../utils/confirmRemove';
 import {
   isPostSaved,
   removeSavedPost,
@@ -47,15 +48,23 @@ export default function DetailScreen({ navigation, route }) {
       return;
     }
 
+    if (saved) {
+      confirmRemoveSavedPost(post.title, async () => {
+        try {
+          setSaving(true);
+          await removeSavedPost(post.id);
+          setSaved(false);
+        } finally {
+          setSaving(false);
+        }
+      });
+      return;
+    }
+
     try {
       setSaving(true);
-      if (saved) {
-        await removeSavedPost(post.id);
-        setSaved(false);
-      } else {
-        await savePost(post);
-        setSaved(true);
-      }
+      await savePost(post);
+      setSaved(true);
     } finally {
       setSaving(false);
     }
