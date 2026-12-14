@@ -1,27 +1,33 @@
 {
   "expo": {
-    "name": "bsm447-odev-b251210387",
+    "name": "Tarih Blogu",
     "slug": "bsm447-odev-b251210387",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.yektademirtas.tarihblogu"
     },
     "android": {
+      "package": "com.yektademirtas.tarihblogu",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#172554",
+        "foregroundImage": "./assets/android-icon-foreground.png"
       }
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-font"
-    ]
+      "expo-font",
+      "expo-status-bar"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "9aa3f5de-9bb0-4f1e-9b91-a85f3203b391"
+      }
+    }
   }
 }
