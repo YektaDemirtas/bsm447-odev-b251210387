@@ -1,33 +1,20 @@
-# BSM447 Mobil Uygulama Geliştirme · Dönem Ödevi
+# BSM447 Dönem Ödevi
 
 - **Öğrenci No:** B251210387
-- **Konu:** K32 · Blog Okuyucu (DummyJSON Posts)
-- **Varyant:** b · `"history"` etiketli yazılar (`https://dummyjson.com/posts/tag/history`)
-- **Ek Kural:** 4 · Silerken onay (Kaydedilenlerden çıkarırken `"Emin misiniz?"` sorulur; `"Vazgeç"`te kayıt kalır.)
-- **Kalıcı Veri Yöntemi:** AsyncStorage (`@react-native-async-storage/async-storage`)
-- **Teknolojiler:** React Native, Expo (JavaScript), React Navigation (Bottom Tab + Native Stack)
-
-## Kurulum ve Çalıştırma
-
-```bash
-npm install
-npx expo start
-```
-
-Proje sağlığını kontrol etmek için:
-
-```bash
-npx expo-doctor
-```
+- **Konu ve Varyant:** K32 · Blog Okuyucu — b · `"history"` etiketli yazılar
+- **Ek Kural:** 4 · Silerken onay
+- **Kalıcı Veri Yöntemi:** AsyncStorage
 
 ## Ekran Görüntüleri
 
-_Uygulama tamamlandığında Liste, Detay ve Kaydedilenler ekran görüntüleri eklenecektir._
+| Liste | Detay | Kaydedilenler |
+| :---: | :---: | :---: |
+| ![Liste](docs/screenshots/liste.jpeg) | ![Detay](docs/screenshots/detay.jpeg) | ![Kaydedilenler](docs/screenshots/kaydedilenler.jpeg) |
 
 ## APK Bağlantısı
 
-_EAS Build (`eas build -p android --profile preview`) sonrasında eklenecektir._
+- [tarih-blogu.apk](apk/tarih-blogu.apk)
 
 ## Ekran Kaydı Bağlantısı
 
-_Üç ekranı gösteren en fazla 1 dakikalık ekran kaydı bağlantısı eklenecektir._
+- [Ekran Kaydı (YouTube)](https://youtube.com/shorts/sYbCc0j0RjY?feature=share)
